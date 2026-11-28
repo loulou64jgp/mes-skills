@@ -27,7 +27,7 @@ Jet Lag, Fille à Papa, Cuenta (20/11), puis 4, Bir Hakeim, Toko Toko, Mood, Sic
 | Jour | 12 h | 19 h | 22 h |
 |---|---|---|---|
 | Sam 28/11 | Bobo au cœur – Dadju | Lululemon – Leto | Jalouse – Werenoi, SDM, Vacra (refrain explicite : proposé de changer le passage) |
-| Dim 29/11 et après | à trouver | à trouver | à trouver |
+| Dim 29/11 | Dedans – L2B | à trouver | à trouver |
 
 Les fichiers des slides ne survivent pas à la session. Pour les refaire, il faut le lien Spotify et le refrain.
 
@@ -44,6 +44,7 @@ Les fichiers des slides ne survivent pas à la session. Pour les refaire, il fau
 | Jalouse | 5M6bU1A2VHwWoKmHiYjrdU | comme si c'est tout l'temps les vacances |
 | Bobo au cœur | 2XlLHcTNLBkxqCdKasBrRM | ça t'fait mal de voir que je t'oublie |
 | Lululemon | 4NUbhcdKi2nfq6RUUgKyWV | Mes cauchemars ont vaincu mes rêves |
+| Dedans | 76afFB8dlUYFhW1INRfi01 | Si t'es trop là-bas, j'te next |
 
 Lien complet : `https://open.spotify.com/track/<ID>`.
 
