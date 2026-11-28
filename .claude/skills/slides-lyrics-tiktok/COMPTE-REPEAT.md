@@ -21,14 +21,13 @@
 
 ## Déjà publiés
 Mélo Décalé, Bodycount, 12, Pineapple, Sexy Nana, Habiba.
-Jet Lag, Fille à Papa, Cuenta (20/11). Rien posté le samedi 21/11 : tout le planning a été décalé d'un jour.
+Jet Lag, Fille à Papa, Cuenta (20/11), puis 4, Bir Hakeim, Toko Toko, Mood, Sicario. Pause du 24 au 27/11 ; planning recalé le 28/11.
 
 ## Planning en attente (slides 3D déjà faites le 20/11)
 | Jour | 12 h | 19 h | 22 h |
 |---|---|---|---|
-| Dim 22/11 | 4 – Mauvais djo | Bir Hakeim – Cherry Pie | Toko Toko – Dadju, Ronisia |
-| Lun 23/11 | Mood – Ninho | Sicario – Timal | Jalouse – Werenoi, SDM, Vacra (refrain explicite : proposé de changer le passage) |
-| Mar 24/11 | Bobo au cœur – Dadju | Lululemon – Leto | à trouver |
+| Sam 28/11 | Bobo au cœur – Dadju | Lululemon – Leto | Jalouse – Werenoi, SDM, Vacra (refrain explicite : proposé de changer le passage) |
+| Dim 29/11 et après | à trouver | à trouver | à trouver |
 
 Les fichiers des slides ne survivent pas à la session. Pour les refaire, il faut le lien Spotify et le refrain.
 
