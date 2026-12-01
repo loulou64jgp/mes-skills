@@ -45,6 +45,7 @@ Les fichiers des slides ne survivent pas à la session. Pour les refaire, il fau
 | Bobo au cœur | 2XlLHcTNLBkxqCdKasBrRM | ça t'fait mal de voir que je t'oublie |
 | Lululemon | 4NUbhcdKi2nfq6RUUgKyWV | Mes cauchemars ont vaincu mes rêves |
 | Dedans | 76afFB8dlUYFhW1INRfi01 | Si t'es trop là-bas, j'te next |
+| Burn This Shit Down (Travis Scott, GTA VI) | 30YpKShBDGUAGfUx2BfVIb | Kiss my daughter (`--artiste "Travis Scott"`) |
 
 Lien complet : `https://open.spotify.com/track/<ID>`.
 
