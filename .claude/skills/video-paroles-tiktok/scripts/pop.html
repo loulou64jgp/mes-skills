@@ -7,17 +7,31 @@ const W = 1080, H = 1920;
 const SAFE = { x0: 110, x1: 920, y0: 380, y1: 1500 };
 const NARROW = '"Nimbus Sans Narrow", "Helvetica Neue", Helvetica, Arial, sans-serif';
 const SANS = '"Nimbus Sans", "Helvetica Neue", Helvetica, Arial, sans-serif';
-// fond, couleur du texte (blanc sur les fonds soutenus, ton foncé de la même couleur sur les fonds clairs)
-const PALETTE = [
-  { bg: '#1f4fff', ink: '#ffffff' },   // bleu électrique
-  { bg: '#86cf3c', ink: '#ffffff' },   // vert pomme
-  { bg: '#f2a3a6', ink: '#b3122a' },   // rose saumon
-  { bg: '#e3242f', ink: '#ffffff' },   // rouge
-  { bg: '#e6b33a', ink: '#ffffff' },   // jaune ocre
-  { bg: '#86b6ff', ink: '#16307a' },   // bleu ciel
-  { bg: '#f0d27e', ink: '#c7891a' },   // jaune clair
-  { bg: '#ff6fb1', ink: '#ffffff' },   // rose vif
-];
+// Palette tirée de la pochette : les 1 à 3 teintes dominantes, chacune en version vive, profonde et pâle.
+// Texte blanc sur les fonds soutenus, ton foncé de la même teinte sur les fonds clairs.
+let PALETTE = [];
+const FIXED = [{ bg: '#1f4fff', ink: '#ffffff' }, { bg: '#86cf3c', ink: '#ffffff' }, { bg: '#f2a3a6', ink: '#b3122a' }, { bg: '#e3242f', ink: '#ffffff' },
+               { bg: '#e6b33a', ink: '#ffffff' }, { bg: '#86b6ff', ink: '#16307a' }, { bg: '#f0d27e', ink: '#c7891a' }, { bg: '#ff6fb1', ink: '#ffffff' }];   // option "palette": "fixe" 
+function hslStr(h, s, l) { return `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`; }
+function lum(h, s, l) { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = hslStr(h, s, l); c.fillRect(0, 0, 1, 1); const [r, g, b] = c.getImageData(0, 0, 1, 1).data.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+function paletteFrom(img) {
+  const n = 64, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.drawImage(img, 0, 0, n, n);
+  const d = g.getImageData(0, 0, n, n).data, bins = new Array(24).fill(0), hs = new Array(24).fill(0), ss = new Array(24).fill(0);
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, ch = mx - mn;
+    if (ch < 0.12 || l < 0.12 || l > 0.9) continue;
+    const sat = ch / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((gg - b) / ch) % 6 : mx === gg ? (b - r) / ch + 2 : (r - gg) / ch + 4; h = ((h / 6) + 1) % 1;
+    const k = Math.floor(h * 24) % 24; bins[k] += sat; hs[k] += h * sat; ss[k] += sat * sat;
+  }
+  const order = bins.map((w, i) => [w, i]).sort((a, b) => b[0] - a[0]).filter(x => x[0] > 0);
+  const hues = [];
+  for (const [w, i] of order) { const h = hs[i] / w; if (w < order[0][0] * 0.12) break; if (hues.every(x => Math.min(Math.abs(x - h), 1 - Math.abs(x - h)) > 0.08)) hues.push(h); if (hues.length === 3) break; }
+  const variants = h => [[h, 0.78, 0.55], [h, 0.6, 0.2], [h, 0.6, 0.86], [h, 0.55, 0.38]];
+  let list = [];
+  if (!hues.length) list = [[0, 0, 0.1], [0, 0, 0.92], [0, 0, 0.3], [0, 0, 0.75]];        // pochette en noir et blanc
+  else { const vs = hues.map(variants); for (let k = 0; k < 4; k++) vs.forEach(v => list.push(v[k])); }
+  return list.map(([h, s, l]) => ({ bg: hslStr(h, s, l), ink: lum(h, s, l) > 0.42 ? hslStr(h, Math.max(s, 0.5), 0.24) : '#ffffff' }));
+}
 let cfg, cv, cx, chunks, layouts = [];
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -67,15 +81,17 @@ function layout(c, ci) {
 window.setup = async (config) => {
   cfg = config;
   await document.fonts.load(`400 100px ${NARROW}`); await document.fonts.load(`400 100px ${SANS}`); await document.fonts.load(`700 100px ${SANS}`);
+  const cover = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = cfg.cover; });
+  PALETTE = cfg.palette === 'fixe' ? FIXED : paletteFrom(cover);
   cv = document.createElement('canvas'); cv.width = W; cv.height = H; cx = cv.getContext('2d');
   chunks = makeChunks(cfg.words); layouts = chunks.map(layout);
-  return { chunks: chunks.length, duration: cfg.end - cfg.songStart + 0.8 };
+  return { palette: PALETTE.map(p => p.bg), chunks: chunks.length, duration: cfg.end - cfg.songStart + 0.8 };
 };
 
 window.frame = (t) => {
   const st = t + cfg.songStart;
   let ci = -1; chunks.forEach((c, k) => { if (st >= c.t - 0.02) ci = k; });
-  const P = PALETTE[(Math.max(0, ci) * 3) % PALETTE.length];      // saut de 3 : deux fonds proches ne se suivent pas
+  const P = PALETTE[Math.max(0, ci) % PALETTE.length];           // la palette alterne déjà les teintes et les tons
   cx.fillStyle = P.bg; cx.fillRect(0, 0, W, H);
   if (ci >= 0) layouts[ci].forEach(o => {
     const a = easeOut((st - o.w.t) / 0.08); if (a <= 0) return;

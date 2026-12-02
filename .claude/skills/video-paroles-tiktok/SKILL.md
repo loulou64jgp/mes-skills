@@ -8,7 +8,7 @@ description: Vidéo TikTok « paroles mot par mot » (1080×1920, sans son) : le
 Format validé par l'utilisateur le 02/12/2026 (référence : comptes flav.lyrics / SP3D audios). Lire aussi `../slides-lyrics-tiktok/COMPTE-REPEAT.md`.
 
 ## Le style (`scripts/pop.html`)
-- Fonds plats très vifs, 8 couleurs fixes (bleu électrique, vert pomme, rose saumon, rouge, jaune ocre, bleu ciel, jaune clair, rose vif), un changement à chaque groupe de mots, jamais deux couleurs proches à la suite.
+- Fonds plats aux couleurs de la pochette (demande de l'utilisateur) : les 1 à 3 teintes dominantes, chacune en version vive, profonde, pâle et moyenne, qui alternent à chaque groupe de mots. Pochette noir et blanc → gris. Ancienne palette fixe (bleu électrique, vert pomme…) dispo avec `"palette": "fixe"`.
 - Texte blanc sur fonds soutenus, ton foncé de la même couleur sur fonds clairs.
 - Un mot fort en très grand (Nimbus Sans Narrow, façon Helvetica Condensed), petits mots autour, parfois à la verticale, toujours dans l'ordre de lecture (avant le mot fort : au-dessus / à gauche ; après : en dessous / à droite).
 - Chaque mot arrive avec un petit « pop » au moment où il est chanté. Titre — artiste en petit en bas. Tout dans la zone visible TikTok (x 110–920, y 380–1500).
