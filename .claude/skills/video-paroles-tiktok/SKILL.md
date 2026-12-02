@@ -17,7 +17,7 @@ Format validé par l'utilisateur le 02/12/2026 (référence : comptes flav.lyric
 
 ## Étapes
 1. Paroles : fournies par l'utilisateur (texte ou capture), jamais récupérées soi-même.
-2. Début de chaque ligne : LRCLIB (voir `../video-vinyle-tiktok/scripts/make-video.js`) ou, mieux, un enregistrement d'écran Spotify (vue Paroles, son capté) : moment où chaque ligne passe en blanc ; la musique démarre quand l'audio sort du silence.
+2. Début de chaque ligne : `python3 scripts/align.py <id_spotify> refrain.txt align.json` (titre, artistes, durée depuis Spotify ; minutage LRCLIB aligné vers par vers ; donne `starts` et `end`). Sinon, LRCLIB (voir `../video-vinyle-tiktok/scripts/make-video.js`) ou, mieux, un enregistrement d'écran Spotify (vue Paroles, son capté) : moment où chaque ligne passe en blanc ; la musique démarre quand l'audio sort du silence.
 3. `python3 scripts/words.py entree.json mots.json` (voir l'en-tête du script). Avec `recording` + `recOffset`, les mots sont recalés sur la voix.
 4. Config de rendu : `{"scene": "pop.html", "title", "artist", "coverPath", "words": [...], "end", "songStart"}` (songStart = début du morceau à t = 0 de la vidéo, ~0,5 s avant la 1re ligne), puis `node scripts/render.js config.json sortie.mp4` (≈ 1 min ; `--preview t1,t2,…` pour des images fixes). Polices : `apt-get install -y fonts-urw-base35`.
 5. Envoyer la vidéo + l'instant où faire démarrer le son dans TikTok (= songStart). Si un enregistrement existe, faire aussi un aperçu avec son audio pour vérifier la synchro (à ne pas poster).
