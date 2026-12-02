@@ -1,0 +1,6 @@
+{
+  "name": "video-paroles-tiktok",
+  "private": true,
+  "description": "Vidéos paroles mot par mot (Chromium headless).",
+  "dependencies": { "three": "0.160.0" }
+}

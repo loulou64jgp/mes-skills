@@ -1,0 +1,23 @@
+---
+name: video-paroles-tiktok
+description: Vidéo TikTok « paroles mot par mot » (1080×1920, sans son) : les mots apparaissent au rythme de la voix sur des fonds plats très colorés, typo éparpillée façon kinetic typography. Utiliser quand l'utilisateur du compte Repeat demande une vidéo de paroles (pas des slides, pas un vinyle).
+---
+
+# Vidéo paroles mot par mot (format « pop »)
+
+Format validé par l'utilisateur le 02/12/2026 (référence : comptes flav.lyrics / SP3D audios). Lire aussi `../slides-lyrics-tiktok/COMPTE-REPEAT.md`.
+
+## Le style (`scripts/pop.html`)
+- Fonds plats très vifs, 8 couleurs fixes (bleu électrique, vert pomme, rose saumon, rouge, jaune ocre, bleu ciel, jaune clair, rose vif), un changement à chaque groupe de mots, jamais deux couleurs proches à la suite.
+- Texte blanc sur fonds soutenus, ton foncé de la même couleur sur fonds clairs.
+- Un mot fort en très grand (Nimbus Sans Narrow, façon Helvetica Condensed), petits mots autour, parfois à la verticale, toujours dans l'ordre de lecture (avant le mot fort : au-dessus / à gauche ; après : en dessous / à droite).
+- Chaque mot arrive avec un petit « pop » au moment où il est chanté. Titre — artiste en petit en bas. Tout dans la zone visible TikTok (x 110–920, y 380–1500).
+- Variante plus sobre : `scripts/sobre.html` (fond sombre / vif / clair tirés de la pochette, mot fort centré).
+- **Pas de silhouettes de danseurs** : essayé avec Mixamo, abandonné par l'utilisateur.
+
+## Étapes
+1. Paroles : fournies par l'utilisateur (texte ou capture), jamais récupérées soi-même.
+2. Début de chaque ligne : LRCLIB (voir `../video-vinyle-tiktok/scripts/make-video.js`) ou, mieux, un enregistrement d'écran Spotify (vue Paroles, son capté) : moment où chaque ligne passe en blanc ; la musique démarre quand l'audio sort du silence.
+3. `python3 scripts/words.py entree.json mots.json` (voir l'en-tête du script). Avec `recording` + `recOffset`, les mots sont recalés sur la voix.
+4. Config de rendu : `{"scene": "pop.html", "title", "artist", "coverPath", "words": [...], "end", "songStart"}` (songStart = début du morceau à t = 0 de la vidéo, ~0,5 s avant la 1re ligne), puis `node scripts/render.js config.json sortie.mp4` (≈ 1 min ; `--preview t1,t2,…` pour des images fixes). Polices : `apt-get install -y fonts-urw-base35`.
+5. Envoyer la vidéo + l'instant où faire démarrer le son dans TikTok (= songStart). Si un enregistrement existe, faire aussi un aperçu avec son audio pour vérifier la synchro (à ne pas poster).

@@ -1,0 +1,93 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body>
+<script>
+// « Pop » : mots qui arrivent au rythme de la voix, éparpillés (tailles variées, certains à la verticale),
+// fonds plats très colorés qui changent à chaque groupe de mots. Place prévue pour des silhouettes de danseurs.
+const W = 1080, H = 1920;
+const SAFE = { x0: 110, x1: 920, y0: 380, y1: 1500 };
+const NARROW = '"Nimbus Sans Narrow", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const SANS = '"Nimbus Sans", "Helvetica Neue", Helvetica, Arial, sans-serif';
+// fond, couleur du texte (blanc sur les fonds soutenus, ton foncé de la même couleur sur les fonds clairs)
+const PALETTE = [
+  { bg: '#1f4fff', ink: '#ffffff' },   // bleu électrique
+  { bg: '#86cf3c', ink: '#ffffff' },   // vert pomme
+  { bg: '#f2a3a6', ink: '#b3122a' },   // rose saumon
+  { bg: '#e3242f', ink: '#ffffff' },   // rouge
+  { bg: '#e6b33a', ink: '#ffffff' },   // jaune ocre
+  { bg: '#86b6ff', ink: '#16307a' },   // bleu ciel
+  { bg: '#f0d27e', ink: '#c7891a' },   // jaune clair
+  { bg: '#ff6fb1', ink: '#ffffff' },   // rose vif
+];
+let cfg, cv, cx, chunks, layouts = [];
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOut = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+function rnd(seed) { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+const letters = w => w.replace(/[^\p{L}]/gu, '').length;
+
+function makeChunks(words) {
+  const byLine = {}; words.forEach((w, i) => (byLine[w.line] = byLine[w.line] || []).push({ ...w, i }));
+  const out = [];
+  Object.values(byLine).forEach(ws => {
+    let cur = [];
+    ws.forEach((w, k) => { cur.push(w); const left = ws.length - k - 1;
+      if ((letters(w.w) >= 4 && left !== 1) || cur.length === 3) { out.push(cur); cur = []; } });
+    if (cur.length) { const last = out[out.length - 1]; if (last && last[0].line === cur[0].line && last.length + cur.length <= 4) last.push(...cur); else out.push(cur); }
+  });
+  return out.map(c => { let hero = 0; c.forEach((w, k) => { if (letters(w.w) >= letters(c[hero].w)) hero = k; }); return { words: c, hero, t: c[0].t }; });
+}
+
+// one layout per chunk: hero big near the centre, the other words scattered around it
+function layout(c, ci) {
+  const L = []; const hw = c.words[c.hero];
+  cx.font = `400 300px ${NARROW}`; let hs = 300; while (cx.measureText(hw.w).width > 800 && hs > 90) { hs -= 6; cx.font = `400 ${hs}px ${NARROW}`; }
+  const width = cx.measureText(hw.w).width;
+  const hx = clamp(540 - width / 2 + (rnd(ci * 7.1) - 0.5) * 160, SAFE.x0, SAFE.x1 - width);
+  const hy = 900 + (rnd(ci * 3.3) - 0.5) * 260;
+  L.push({ w: hw, x: hx, y: hy, size: hs, font: NARROW, rot: 0 });
+  // lecture dans l'ordre : les mots d'avant le mot fort vont au-dessus (ou à gauche, à la verticale),
+  // ceux d'après en dessous (ou à droite, à la verticale)
+  let aboveX = hx + 4, belowX = hx + width * 0.2, usedLeft = false, usedRight = false;
+  c.words.forEach((w, k) => {
+    if (k === c.hero) return;
+    const size = Math.round(hs * (0.28 + 0.22 * rnd(ci * 5 + k)));
+    cx.font = `400 ${size}px ${SANS}`; const ww = cx.measureText(w.w).width;
+    const vertical = rnd(ci * 13 + k) < 0.35;
+    if (k < c.hero) {
+      if (vertical && !usedLeft && k === c.hero - 1 && hx - size >= SAFE.x0) { L.push({ w, x: hx - size * 0.2, y: hy - hs * 0.08, size, font: SANS, rot: -Math.PI / 2 }); usedLeft = true; }
+      else { L.push({ w, x: Math.min(aboveX, SAFE.x1 - ww), y: hy - hs * 0.76, size, font: SANS, rot: 0 }); aboveX += ww + size * 0.3; }
+    } else {
+      if (vertical && !usedRight && k === c.hero + 1 && hx + width + size <= SAFE.x1) { L.push({ w, x: hx + width + size * 0.95, y: hy - hs * 0.08, size, font: SANS, rot: -Math.PI / 2 }); usedRight = true; }
+      else { L.push({ w, x: Math.min(belowX, SAFE.x1 - ww), y: hy + hs * 0.18 + size * 0.95, size, font: SANS, rot: 0 }); belowX += ww + size * 0.3; }
+    }
+  });
+  return L;
+}
+
+window.setup = async (config) => {
+  cfg = config;
+  await document.fonts.load(`400 100px ${NARROW}`); await document.fonts.load(`400 100px ${SANS}`); await document.fonts.load(`700 100px ${SANS}`);
+  cv = document.createElement('canvas'); cv.width = W; cv.height = H; cx = cv.getContext('2d');
+  chunks = makeChunks(cfg.words); layouts = chunks.map(layout);
+  return { chunks: chunks.length, duration: cfg.end - cfg.songStart + 0.8 };
+};
+
+window.frame = (t) => {
+  const st = t + cfg.songStart;
+  let ci = -1; chunks.forEach((c, k) => { if (st >= c.t - 0.02) ci = k; });
+  const P = PALETTE[(Math.max(0, ci) * 3) % PALETTE.length];      // saut de 3 : deux fonds proches ne se suivent pas
+  cx.fillStyle = P.bg; cx.fillRect(0, 0, W, H);
+  if (ci >= 0) layouts[ci].forEach(o => {
+    const a = easeOut((st - o.w.t) / 0.08); if (a <= 0) return;
+    const k = 1 + 0.12 * (1 - easeOut((st - o.w.t) / 0.16));           // petit « pop » à l'arrivée
+    cx.save(); cx.globalAlpha = a; cx.fillStyle = P.ink; cx.font = `400 ${o.size}px ${o.font}`; cx.textBaseline = 'alphabetic'; cx.textAlign = 'left';
+    cx.translate(o.x, o.y); cx.rotate(o.rot); cx.scale(k, k); cx.fillText(o.w.w, 0, 0); cx.restore();
+  });
+  cx.globalAlpha = 0.6; cx.fillStyle = P.ink; cx.font = `700 30px ${SANS}`; cx.textAlign = 'center';
+  if ('letterSpacing' in cx) cx.letterSpacing = '4px';
+  cx.fillText(`${cfg.title.toUpperCase()} — ${cfg.artist.toUpperCase()}`, W / 2, SAFE.y1 - 40);
+  if ('letterSpacing' in cx) cx.letterSpacing = '0px';
+  cx.globalAlpha = 1;
+  return cv.toDataURL('image/jpeg', 0.95);
+};
+</script></body></html>

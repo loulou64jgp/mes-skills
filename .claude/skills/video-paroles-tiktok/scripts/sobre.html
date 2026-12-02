@@ -1,0 +1,91 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body>
+<script>
+// « Kinetic » : paroles mot par mot, sobres, en grand. Un mot fort en très grand, les petits mots autour.
+// Fond uni qui change de couleur à certaines lignes (3 tons tirés de la pochette).
+const W = 1080, H = 1920;
+const SAFE = { x0: 110, x1: 920, y0: 380, y1: 1500 };
+const NARROW = '"Nimbus Sans Narrow", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const SANS = '"Nimbus Sans", "Helvetica Neue", Helvetica, Arial, sans-serif';
+let cfg, cv, cx, chunks, pal;
+
+function hsl(h, s, l) { return `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`; }
+function hueOf(img) {
+  const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.drawImage(img, 0, 0, 32, 32);
+  const d = g.getImageData(0, 0, 32, 32).data; let x = 0, y = 0;
+  for (let i = 0; i < d.length; i += 4) { const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), s = mx - mn;
+    if (s < 0.15) continue; let h = mx === r ? ((gg - b) / s) % 6 : mx === gg ? (b - r) / s + 2 : (r - gg) / s + 4; h /= 6; x += Math.cos(h * 2 * Math.PI) * s; y += Math.sin(h * 2 * Math.PI) * s; }
+  return x || y ? ((Math.atan2(y, x) / (2 * Math.PI)) + 1) % 1 : 0.62;
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOut = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+
+// split each line into chunks of up to 3 words, the longest word of a chunk is its hero
+function makeChunks(words) {
+  const byLine = {}; words.forEach((w, i) => (byLine[w.line] = byLine[w.line] || []).push({ ...w, i }));
+  const out = [];
+  Object.values(byLine).forEach(ws => {
+    let cur = [];
+    ws.forEach((w, k) => {
+      cur.push(w);
+      const long = w.w.replace(/[^\p{L}]/gu, '').length >= 4, left = ws.length - k - 1;
+      if ((long && cur.length >= 1 && left !== 1) || cur.length === 3) { out.push(cur); cur = []; }
+    });
+    if (cur.length) { if (out.length && out[out.length - 1][0].line === cur[0].line && out[out.length - 1].length + cur.length <= 4) out[out.length - 1].push(...cur); else out.push(cur); }
+  });
+  return out.map(c => { let hero = 0; c.forEach((w, k) => { if (w.w.replace(/[^\p{L}]/gu, "").length >= c[hero].w.replace(/[^\p{L}]/gu, "").length) hero = k; }); return { words: c, hero, line: c[0].line, t: c[0].t }; });
+}
+
+window.setup = async (config) => {
+  cfg = config;
+  await document.fonts.load(`400 100px ${NARROW}`); await document.fonts.load(`400 100px ${SANS}`); await document.fonts.load(`700 100px ${SANS}`);
+  const cover = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = cfg.cover; });
+  const h = cfg.hue ?? hueOf(cover);
+  pal = { dark: { bg: hsl(h, 0.45, 0.09), hero: '#ffffff', small: 'rgba(255,255,255,0.82)' },
+          vivid: { bg: hsl(h, 0.72, 0.56), hero: hsl(h, 0.6, 0.08), small: hsl(h, 0.6, 0.12) },
+          light: { bg: hsl(h, 0.5, 0.91), hero: hsl(h, 0.75, 0.45), small: hsl(h, 0.35, 0.25) },
+          mid: { bg: hsl(h, 0.35, 0.3), hero: '#ffffff', small: 'rgba(255,255,255,0.8)' } };
+  cv = document.createElement('canvas'); cv.width = W; cv.height = H; cx = cv.getContext('2d');
+  chunks = makeChunks(cfg.words);
+  return { chunks: chunks.length, duration: cfg.end - cfg.songStart + 0.8 };
+};
+
+// le fond change à chaque groupe de mots (et plus seulement à chaque ligne)
+const PATTERN = ['dark', 'vivid', 'dark', 'light', 'mid', 'vivid', 'dark', 'light', 'vivid', 'mid'];
+
+function fitFont(text, font, size, maxW) { cx.font = `${size}px ${font}`; let s = size; while (cx.measureText(text).width > maxW && s > 60) { s -= 4; cx.font = `${s}px ${font}`; } return s; }
+
+window.frame = (t) => {
+  const st = t + cfg.songStart;                        // song time
+  let ci = -1; chunks.forEach((c, k) => { if (st >= c.t - 0.02) ci = k; });
+  const mode = PATTERN[Math.max(0, ci) % PATTERN.length], P = pal[mode];
+  cx.fillStyle = P.bg; cx.fillRect(0, 0, W, H);
+  if (ci >= 0) {
+    const c = chunks[ci], cxm = (SAFE.x0 + SAFE.x1) / 2, maxW = SAFE.x1 - SAFE.x0;
+    const heroW = c.words[c.hero], before = c.words.slice(0, c.hero), after = c.words.slice(c.hero + 1);
+    const hs = fitFont(heroW.w, NARROW, 300, maxW);
+    cx.font = `400 ${hs}px ${NARROW}`; const hw = cx.measureText(heroW.w).width;
+    const left = cxm - hw / 2, cy = 930;
+    const smallSize = Math.round(clamp(hs * 0.36, 64, 96));
+    const draw = (w, x, y, size, font, color, align) => {
+      const a = easeOut((st - w.t) / 0.12); if (a <= 0) return;
+      cx.save(); cx.globalAlpha = a; cx.fillStyle = color; cx.font = `400 ${size}px ${font}`; cx.textAlign = align; cx.textBaseline = 'alphabetic';
+      const k = 1 + 0.05 * (1 - easeOut((st - w.t) / 0.2)); cx.translate(x, y + 18 * (1 - a)); cx.scale(k, k); cx.fillText(w.w, 0, 0); cx.restore();
+    };
+    // small words before the hero: one line above, aligned with the hero's left edge
+    if (before.length) { cx.font = `400 ${smallSize}px ${SANS}`; let x = left + 6; const sp = cx.measureText(' ').width;
+      before.forEach(w => { draw(w, x, cy - hs * 0.78, smallSize, SANS, P.small, 'left'); cx.font = `400 ${smallSize}px ${SANS}`; x += cx.measureText(w.w).width + sp; }); }
+    draw(heroW, left, cy, hs, NARROW, P.hero, 'left');
+    // small words after: one line below, aligned right of centre
+    if (after.length) { cx.font = `400 ${smallSize}px ${SANS}`; let x = left + 6; const sp = cx.measureText(' ').width;
+      after.forEach(w => { draw(w, x, cy + smallSize * 1.25, smallSize, SANS, P.small, 'left'); cx.font = `400 ${smallSize}px ${SANS}`; x += cx.measureText(w.w).width + sp; }); }
+  }
+  // discreet credit at the bottom of the visible zone
+  cx.globalAlpha = 0.55; cx.fillStyle = P.small; cx.font = `700 30px ${SANS}`; cx.textAlign = 'center';
+  if ('letterSpacing' in cx) cx.letterSpacing = '4px';
+  cx.fillText(`${cfg.title.toUpperCase()} — ${cfg.artist.toUpperCase()}`, W / 2, SAFE.y1 - 40);
+  if ('letterSpacing' in cx) cx.letterSpacing = '0px';
+  cx.globalAlpha = 1;
+  return cv.toDataURL('image/jpeg', 0.95);
+};
+</script></body></html>

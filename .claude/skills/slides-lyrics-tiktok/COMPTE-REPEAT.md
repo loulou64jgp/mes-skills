@@ -16,6 +16,7 @@
 - **Pour chaque son, fournir** : les 2 slides, le texte à coller (accroche + « 🎵 Titre – Artistes » + hashtags) et un emoji.
 - **L'utilisateur fournit les paroles** (texte copié depuis Genius ou capture Spotify). Ne jamais les récupérer soi-même. Retirer les liens Genius collés dans le texte.
 - **Signaler les refrains à risque sur TikTok** : contenu sexuel explicite, mots sensibles (djihadiste, Israël/Palestine…).
+- **Format vidéo validé (02/12)** : paroles mot par mot « pop » (skill `video-paroles-tiktok`), testé sur Self Aware. Les silhouettes de danseurs Mixamo ont été abandonnées.
 - **Formats testés puis abandonnés** : vidéos vinyle néon, format « bass » plein écran, écran de voiture. Ils sont gardés dans la skill `video-vinyle-tiktok` au cas où, mais il ne faut pas les proposer de nous-mêmes.
 - **Réseau** de l'environnement : open.spotify.com, i.scdn.co, lrclib.net. TikTok n'est pas accessible et ads.tiktok.com a été retiré à la demande de l'utilisateur.
 
