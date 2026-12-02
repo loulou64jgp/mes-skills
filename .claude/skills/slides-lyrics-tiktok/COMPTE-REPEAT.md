@@ -49,6 +49,8 @@ Les fichiers des slides ne survivent pas à la session. Pour les refaire, il fau
 | Burn This Shit Down (Travis Scott, GTA VI) | 30YpKShBDGUAGfUx2BfVIb | Kiss my daughter (`--artiste "Travis Scott"`) |
 | Summer – Calvin Harris | 6YUTL4dYpB9xZO5qExPf05 | When I met you in the summer |
 | Time of Our Lives – Pitbull, Ne-Yo | 2bJvI42r8EF3wxjOuDav4r | I want the time of my life |
+| Boom Clap – Charli xcx (vidéo pop, son à 0:33,5) | 094RugjgLW6CdPLOJctBZ3 | — |
+| Last Christmas – Wham! (vidéo pop, son à 2:51,1) | 2FRnf9qhLbvw8fu4IBXx78 | — |
 
 Lien complet : `https://open.spotify.com/track/<ID>`.
 
