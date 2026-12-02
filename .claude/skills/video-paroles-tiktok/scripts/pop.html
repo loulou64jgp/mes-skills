@@ -88,17 +88,31 @@ window.setup = async (config) => {
   return { palette: PALETTE.map(p => p.bg), chunks: chunks.length, duration: cfg.end - cfg.songStart + 0.8 };
 };
 
+// Neige : flocons ronds et doux qui tombent en se balançant (déterministe : même rendu à chaque image)
+function drawSnow(t, from, to, alpha) {
+  for (let i = from; i < to; i++) {
+    const big = rnd(i * 2.3), r = 3 + 13 * big * big, speed = 55 + 120 * big;            // les gros tombent plus vite
+    const x = rnd(i * 7.7) * W + Math.sin(t * (0.6 + rnd(i) * 0.8) + i) * (14 + 26 * big);
+    const y = ((rnd(i * 4.1) * (H + 60)) + t * speed) % (H + 60) - 30;
+    const g = cx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(255,255,255,${alpha * (0.55 + 0.45 * rnd(i * 9.3))})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill();
+  }
+}
+
 window.frame = (t) => {
   const st = t + cfg.songStart;
   let ci = -1; chunks.forEach((c, k) => { if (st >= c.t - 0.02) ci = k; });
   const P = PALETTE[Math.max(0, ci) % PALETTE.length];           // la palette alterne déjà les teintes et les tons
   cx.fillStyle = P.bg; cx.fillRect(0, 0, W, H);
+  if (cfg.snow) drawSnow(t, 0, 230, 0.95);        // option « neige » : flocons derrière le texte
   if (ci >= 0) layouts[ci].forEach(o => {
     const a = easeOut((st - o.w.t) / 0.08); if (a <= 0) return;
     const k = 1 + 0.12 * (1 - easeOut((st - o.w.t) / 0.16));           // petit « pop » à l'arrivée
     cx.save(); cx.globalAlpha = a; cx.fillStyle = P.ink; cx.font = `400 ${o.size}px ${o.font}`; cx.textBaseline = 'alphabetic'; cx.textAlign = 'left';
     cx.translate(o.x, o.y); cx.rotate(o.rot); cx.scale(k, k); cx.fillText(o.w.w, 0, 0); cx.restore();
   });
+  if (cfg.snow) drawSnow(t, 230, 280, 0.6);      // quelques flocons devant, plus légers
   cx.globalAlpha = 0.6; cx.fillStyle = P.ink; cx.font = `700 30px ${SANS}`; cx.textAlign = 'center';
   if ('letterSpacing' in cx) cx.letterSpacing = '4px';
   cx.fillText(`${cfg.title.toUpperCase()} — ${cfg.artist.toUpperCase()}`, W / 2, SAFE.y1 - 85);

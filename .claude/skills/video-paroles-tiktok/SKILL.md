@@ -12,6 +12,7 @@ Format validé par l'utilisateur le 02/12/2026 (référence : comptes flav.lyric
 - Texte blanc sur fonds soutenus, ton foncé de la même couleur sur fonds clairs.
 - Un mot fort en très grand (Nimbus Sans Narrow, façon Helvetica Condensed), petits mots autour, parfois à la verticale, toujours dans l'ordre de lecture (avant le mot fort : au-dessus / à gauche ; après : en dessous / à droite).
 - Chaque mot arrive avec un petit « pop » au moment où il est chanté. Titre — artiste en petit en bas, et toujours la signature @repeatmusique dessous (demande de l'utilisateur). Tout dans la zone visible TikTok (x 110–920, y 380–1500).
+- Option `"snow": true` dans la config : neige qui tombe (flocons doux derrière le texte + quelques-uns devant). Faite pour Last Christmas ; à proposer pour les sons de Noël / d'hiver.
 - Variante plus sobre : `scripts/sobre.html` (fond sombre / vif / clair tirés de la pochette, mot fort centré).
 - **Pas de silhouettes de danseurs** : essayé avec Mixamo, abandonné par l'utilisateur.
 
