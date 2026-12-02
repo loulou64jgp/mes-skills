@@ -281,6 +281,7 @@ Celui qui tourne sur TikTok</textarea>
     const SAFE = { x0: 110, x1: 920, y0: 380, y1: 1500 };   // haut : barre « Suivis / Pour toi » + recherche de TikTok ; bas : légende
     const accent = $("accent").value;
 
+    window.__artistY = 0;
     // ---- Slide 1 : pochette entière centrée, titre et artiste dessous (rien n'est coupé entre les slides)
     const CS = 760, coverX = Math.round((W - CS) / 2), coverY = 400;   // le plus grand possible dans la zone visible
     const c3 = window.__cover3dImg;   // pochette 3D (option --3d du script) : PNG transparent avec ombre et reflet
@@ -312,9 +313,11 @@ Celui qui tourne sur TikTok</textarea>
     if (artist) {
       let as = 42; ctx.font = `700 ${as}px ${SLIDE_FONT}`;
       while (ctx.measureText(artist).width > tMaxW && as > 28) { as -= 2; ctx.font = `700 ${as}px ${SLIDE_FONT}`; }
-      ctx.fillStyle = accent; ctx.fillText(artist, W / 2, ty - fs * 1.12 + fs * 0.35 + as + 20);
+      ctx.fillStyle = accent; const artistY = ty - fs * 1.12 + fs * 0.35 + as + 20; ctx.fillText(artist, W / 2, artistY); window.__artistY = artistY;
     }
 
+    // signature aussi en bas de la slide 1
+    { const sig1 = ($("sig").value || "").trim(); if (sig1) { ctx.font = `500 30px ${SLIDE_FONT}`; ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.textAlign = "center"; ctx.fillText(sig1, W / 2, Math.max(SAFE.y1, (window.__artistY || 0) + 62)); } }
     // ---- Slide 2 : toutes les paroles, plus grandes, dans la zone visible ; la phrase culte en couleur
     const punch = ($("punch").value || "").trim().toLowerCase();
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";

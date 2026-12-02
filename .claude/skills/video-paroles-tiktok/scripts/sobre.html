@@ -83,7 +83,8 @@ window.frame = (t) => {
   // discreet credit at the bottom of the visible zone
   cx.globalAlpha = 0.55; cx.fillStyle = P.small; cx.font = `700 30px ${SANS}`; cx.textAlign = 'center';
   if ('letterSpacing' in cx) cx.letterSpacing = '4px';
-  cx.fillText(`${cfg.title.toUpperCase()} — ${cfg.artist.toUpperCase()}`, W / 2, SAFE.y1 - 40);
+  cx.fillText(`${cfg.title.toUpperCase()} — ${cfg.artist.toUpperCase()}`, W / 2, SAFE.y1 - 85);
+  cx.font = `500 32px ${SANS}`; if ('letterSpacing' in cx) cx.letterSpacing = '0px'; cx.fillText(cfg.signature ?? '@repeatmusique', W / 2, SAFE.y1 - 35);   // signature du compte, toujours en bas
   if ('letterSpacing' in cx) cx.letterSpacing = '0px';
   cx.globalAlpha = 1;
   return cv.toDataURL('image/jpeg', 0.95);

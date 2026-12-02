@@ -11,7 +11,7 @@ Format validé par l'utilisateur le 02/12/2026 (référence : comptes flav.lyric
 - Fonds plats aux couleurs de la pochette (demande de l'utilisateur) : les 1 à 3 teintes dominantes, chacune en version vive, profonde, pâle et moyenne, qui alternent à chaque groupe de mots. Pochette noir et blanc → gris. Ancienne palette fixe (bleu électrique, vert pomme…) dispo avec `"palette": "fixe"`.
 - Texte blanc sur fonds soutenus, ton foncé de la même couleur sur fonds clairs.
 - Un mot fort en très grand (Nimbus Sans Narrow, façon Helvetica Condensed), petits mots autour, parfois à la verticale, toujours dans l'ordre de lecture (avant le mot fort : au-dessus / à gauche ; après : en dessous / à droite).
-- Chaque mot arrive avec un petit « pop » au moment où il est chanté. Titre — artiste en petit en bas. Tout dans la zone visible TikTok (x 110–920, y 380–1500).
+- Chaque mot arrive avec un petit « pop » au moment où il est chanté. Titre — artiste en petit en bas, et toujours la signature @repeatmusique dessous (demande de l'utilisateur). Tout dans la zone visible TikTok (x 110–920, y 380–1500).
 - Variante plus sobre : `scripts/sobre.html` (fond sombre / vif / clair tirés de la pochette, mot fort centré).
 - **Pas de silhouettes de danseurs** : essayé avec Mixamo, abandonné par l'utilisateur.
 
