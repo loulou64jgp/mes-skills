@@ -26,7 +26,7 @@ function paletteFrom(img) {
   const order = bins.map((w, i) => [w, i]).sort((a, b) => b[0] - a[0]).filter(x => x[0] > 0);
   const hues = [];
   for (const [w, i] of order) { const h = hs[i] / w; if (w < order[0][0] * 0.12) break; if (hues.every(x => Math.min(Math.abs(x - h), 1 - Math.abs(x - h)) > 0.08)) hues.push(h); if (hues.length === 3) break; }
-  const variants = h => [[h, 0.78, 0.55], [h, 0.6, 0.2], [h, 0.6, 0.86], [h, 0.55, 0.38]];
+  const variants = h => [[h, 0.52, 0.47], [h, 0.45, 0.17], [h, 0.38, 0.84], [h, 0.4, 0.32]];   // tons adoucis : rien de criard (retour utilisateur)
   let list = [];
   if (!hues.length) list = [[0, 0, 0.1], [0, 0, 0.92], [0, 0, 0.3], [0, 0, 0.75]];        // pochette en noir et blanc
   else { const vs = hues.map(variants); for (let k = 0; k < 4; k++) vs.forEach(v => list.push(v[k])); }
